@@ -1,0 +1,53 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'TINDER-manager-source(4).zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android tools
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;30.0.16248370"
+
+      - name: Extract source code
+        run: |
+          unzip -q "TINDER-manager-source(4).zip" -d source
+          cd source/Tinder-main
+          git init
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Import Android source"
+
+      - name: Build APK
+        working-directory: source/Tinder-main/manager
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK
+          path: source/Tinder-main/manager/app/build/outputs/apk/debug/*.apk
+          
