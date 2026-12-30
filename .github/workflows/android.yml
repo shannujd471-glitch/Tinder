@@ -23,11 +23,24 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 15859902
+          packages: platform-tools
+
+      - name: Install Android platform
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Extract source code
         run: |
           unzip -q "TINDER-manager-source(4).zip" -d source
+          cd source/Tinder-main
+          git init
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Import Android source"
 
       - name: Build APK
         working-directory: source/Tinder-main/manager
